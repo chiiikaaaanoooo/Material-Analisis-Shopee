@@ -1,7 +1,7 @@
-# Material-Analisis-Shopee
-Material Analisis: Kepuasan Pengguna Shopee
+# Material Analisis: Kepuasan Pengguna Shopee
 
 Proyek Akhir (Project Based Learning) mata kuliah Statistika, Universitas Sultan Ageng Tirtayasa.
+
 Kelas A26 | Dosen: Ferdian Bangkit Wijaya, S.Stat., M.Si.
 
 Kelompok 1
