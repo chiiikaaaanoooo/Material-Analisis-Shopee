@@ -4,6 +4,9 @@ Proyek Akhir (Project Based Learning) mata kuliah Statistika, Universitas Sultan
 
 Kelas A26 | Dosen: Ferdian Bangkit Wijaya, S.Stat., M.Si.
 
+Hasil Analisis
+https://rpubs.com/Sausan_3337260048/1479859
+
 Kelompok 1
 Anggota:
 - Sausan Muntaz           3337260048
