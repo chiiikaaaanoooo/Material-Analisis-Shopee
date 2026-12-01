@@ -1,0 +1,294 @@
+---
+title: "ANALISIS KEPUASAN PENGGUNA APLIKASI SHOPEE"
+author: "Kelompok 1 | A26 | Statistika"
+date: |
+  <table>
+  <tr><td>Sausan Muntaz</td><td style="padding-left: 20px;">(3337260048)</td></tr>
+  <tr><td>Fadhilah Al-Laytsi</td><td style="padding-left: 20px;">(3337260053)</td></tr>
+  <tr><td>Regina Airinna Novankha</td><td style="padding-left: 20px;">(3337260058)</td></tr>
+  <tr><td>Kayla Azzahra</td><td style="padding-left: 20px;">(3337260059)</td></tr>
+  <tr><td>Bilqis Afifah Fadhilah</td><td style="padding-left: 20px;">(3337260138)</td></tr>
+  </table>
+output: 
+  html_document:
+    theme: journal
+    toc: yes
+    toc_float:
+      collapsed: true
+---
+
+**Library**
+```{r}
+library(readxl)
+library(dplyr)
+library(ggplot2)
+library(psych)
+library(car)
+library(lmtest)
+
+data <- read_excel("data_survei.xlsx")
+View(data)
+str(data)
+nrow(data)
+```
+# Gambaran Umum Penelitian
+## 1. Variabel Penelitian
+```{r}
+data <- data %>%
+  mutate(
+    X1 = rowMeans(select(., X1_1:X1_3)),
+    X2 = rowMeans(select(., X2_1:X2_3)),
+    X3 = rowMeans(select(., X3_1:X3_3)),
+    Y = rowMeans(select(., Y_1:Y_3))
+  )
+```
+
+Penelitian ini menggunakan empat variabel, yaitu kemudahan retur dan pengembalian dana (X1), gratis ongkir dan kecepatan pengiriman (X2), layanan chat dan respons pengguna (X3), serta kepuasan pengguna (Y).
+
+Setiap variabel diukur menggunakan tiga butir pernyataan dalam kuesioner dengan skala Likert 1-5. Selanjutnya, dilakukan perhitungan nilai rata-rata dari masing-masing kelompok indikator menggunakan fungsi *rowMeans()* pada R. Perhitungan ini bertujuan untuk memperoleh satu nilai yang mewakili setiap variabel dari masing-masing responden.
+
+## 2. Statistik Deskriptif
+```{r}
+hasil_deskriptif <- psych::describe(data %>% select(X1, X2, X3, Y))
+print(hasil_deskriptif)
+```
+
+Berdasarkan hasil statistik deskriptif terhadap 71 responden, variabel kepuasan pengguna Shopee (Y) memperoleh nilai rata-rata tertinggi sebesar **4,14**, diikuti X2 sebesar **4,09**, X1 sebesar **3,79**, dan X3 sebesar **3,66**. Hal ini menunjukkan bahwa penilaian responden terhadap variabel penelitian cenderung positif. Nilai standar deviasi berkisar antara **0,66–0,71**, yang menunjukkan penyebaran jawaban relatif tidak terlalu jauh dari rata-ratanya. Sementara itu, nilai skewness dan kurtosis menggambarkan karakteristik distribusi data pada masing-masing variabel.
+
+## 3. Visualisasi Statistik Deskriptif
+```{r}
+rata_rata <- data.frame(
+  Variabel = c("X1", "X2", "X3", "Y"),
+  Mean = c(
+    mean(data$X1),
+    mean(data$X2),
+    mean(data$X3),
+    mean(data$Y)
+    )
+)
+ggplot(rata_rata, aes(x = Variabel, y = Mean, fill = Variabel)) + geom_col(width = 0.6) + labs(
+  title = "Rata-rata Variabel Penelitian",
+  x = "Variabel",
+  y = "Nilai Rata-rata"
+) + theme_minimal()
+```
+
+Berdasarkan grafik statistik deskriptif, variabel kepuasan pengguna Shopee (Y) dan gratis ongkir serta kecepatan pengiriman (X2) memiliki nilai rata-rata tertinggi dibandingkan variabel lainnya. Sementara itu, layanan chat dan respons penjual (X3) memiliki nilai rata-rata terendah. Hal ini menunjukkan adanya perbedaan penilaian responden terhadap masing-masing aspek penelitian.
+
+# Kualitas Data
+## 4. Uji Validitas
+```{r}
+alpha_X1 <- psych::alpha(data %>% select(X1_1:X1_3))
+alpha_X2 <- psych::alpha(data %>% select(X2_1:X2_3))
+alpha_X3 <- psych::alpha(data %>% select(X3_1:X3_3))
+alpha_Y <- psych::alpha(data %>% select(Y_1:Y_3))
+
+data.frame(
+  Variabel = rep(c("X1", "X2", "X3", "Y"), each = 3),
+  Item = c(
+    rownames(alpha_X1$item.stats),
+    rownames(alpha_X2$item.stats),
+    rownames(alpha_X3$item.stats),
+    rownames(alpha_Y$item.stats)
+  ),
+  Corrected_Item_Total = c(
+    alpha_X1$item.stats$r.drop,
+    alpha_X2$item.stats$r.drop,
+    alpha_X3$item.stats$r.drop,
+    alpha_Y$item.stats$r.drop
+  )
+)
+```
+
+Berdasarkan hasil uji validitas menggunakan *Corrected Item-Total Correlation* dengan batas minimum **0,30**, seluruh 12 butir pertanyaan memiliki nilai korelasi di atas kriteria tersebut. Dengan demikian, seluruh butir pertanyaan dinyatakan memenuhi kriteria validitas dan dapat digunakan dalam analisis selanjutnya.
+
+## 5. Uji Reliabilitas
+```{r}
+alpha_X1 <- psych::alpha(data %>% select(X1_1:X1_3))
+alpha_X2 <- psych::alpha(data %>% select(X2_1:X2_3))
+alpha_X3 <- psych::alpha(data %>% select(X3_1:X3_3))
+alpha_Y <- psych::alpha(data %>% select(Y_1:Y_3))
+
+data_frame(
+  Variabel = c("X1", "X2", "X3", "Y"),
+  Cronbach_Alpha = c(
+    alpha_X1$total$raw_alpha,
+    alpha_X2$total$raw_alpha,
+    alpha_X3$total$raw_alpha,
+    alpha_Y$total$raw_alpha
+  )
+)
+```
+
+Berdasarkan hasil uji reliabilitas menggunakan Cronbach's Alpha, seluruh variabel memperoleh nilai di atas **0,70**. Dengan demikian, variabel X1, X2, X3, dan Y dinyatakan memenuhi kriteria reliabilitas, sehingga instrumen penelitian memiliki konsistensi internal yang memadai.
+
+## 6. Pemeriksaan Outlier
+### Standardized residual
+```{r}
+model <- lm(Y ~ X1 + X2 + X3, data = data)
+summary(model)
+
+residual_standar <- rstandard(model)
+```
+### Cook's Distance
+```{r}
+cook_distance <- cooks.distance(model)
+```
+### Hasil
+```{r}
+hasil_outlier <- data.frame(
+  Responden = 1:nrow(data),
+  Residual_Standar = residual_standar,
+  Cooks_Distance = cook_distance
+)
+print(hasil_outlier)
+```
+### Memeriksa pengamatan yang melewati batas Cook's Distance
+```{r}
+hasil_outlier %>%
+  filter(Cooks_Distance > 4/nrow(data))
+```
+
+Berdasarkan pemeriksaan outlier, seluruh nilai standardized residual berada dalam rentang -3 hingga +3. Namun, terdapat empat pengamatan yang memiliki nilai Cook's Distance melebihi batas 4/n sebesar **0,0563**. Hal ini menunjukkan bahwa beberapa pengamatan berpotensi memiliki pengaruh terhadap model regresi, sehingga perlu diperhatikan lebih lanjut. Pengamatan tersebut tetap dipertahankan dalam analisis dan tidak dihapus secara otomatis.
+
+## 7. Pemeriksaan Potensi Bias
+### Pemeriksaan pola jawaban identik
+```{r}
+item <- data %>%
+  select(X1_1:Y_3)
+jumlah_pola_identik <- sum(
+  duplicated(item)
+)
+jumlah_pola_identik
+```
+### Menampilkan responden dengan pola jawaban duplikat 
+```{r}
+which(duplicated(item))
+```
+### Kelompok jawaban yang identik
+```{r}
+which(duplicated(item) | duplicated(item, fromLast = TRUE))
+```
+### Jumlah pola unik
+```{r}
+nrow(unique(item))
+```
+
+Berdasarkan pemeriksaan pola jawaban, ditemukan **59** pola jawaban unik dari **71** responden. Terdapat beberapa responden yang memiliki pola jawaban identik dengan responden lainnya. Hal ini menunjukkan adanya pengulangan pola jawaban dalam data, tetapi tidak secara langsung membuktikan adanya bias atau ketidaksesuaian respons. Oleh karena itu, seluruh data tetap dipertahankan untuk analisis selanjutnya.
+
+# Analisis Model
+## 8. Uji Normalitas Data
+
+### Shapiro-Wilk pada data Y
+```{r}
+uji_normalitas <- shapiro.test(data$Y)
+print(uji_normalitas)
+```
+
+Berdasarkan hasil uji normalitas Shapiro-Wilk pada variabel Y, diperoleh nilai W sebesar **0,89471** dan p-value sebesar 2.136e-05 atau **0,00002136**. Karena p-value lebih kecil dari 0,05, maka terdapat bukti bahwa data kepuasan pengguna Shopee (Y) tidak berdistribusi normal.
+
+## 9. Regresi Linear Berganda
+```{r}
+model <- lm(Y ~ X1 + X2 + X3, data = data)
+summary(model)
+```
+
+Berdasarkan hasil regresi linear berganda, variabel X1, X2, dan X3 memiliki koefisien regresi positif terhadap kepuasan pengguna Shopee (Y). Secara parsial, hanya X2 yang memiliki pengaruh signifikan karena nilai p-value sebesar **0,0000286** lebih kecil dari 0,05. Sementara itu, X1 dan X3 tidak menunjukkan pengaruh yang signifikan secara parsial.
+
+Secara simultan, model regresi menunjukkan hasil yang signifikan dengan p-value sebesar **9,181 × 10⁻¹¹**. Nilai R² sebesar 0,5214 menunjukkan bahwa model mampu menjelaskan **52,14%** variasi kepuasan pengguna Shopee, sedangkan sisanya dijelaskan oleh faktor lain di luar model.
+
+# Uji Asumsi Model
+## 10. Uji Normalitas Residual
+### Shapiro-Wilk pada residual
+```{r}
+uji_normalitas_residual <- shapiro.test(residuals(model))
+print(uji_normalitas_residual)
+```
+
+Berdasarkan hasil uji normalitas Shapiro-Wilk pada residual model regresi, diperoleh nilai W sebesar **0,98238** dan p-value sebesar **0,4202**. Karena p-value lebih besar dari 0,05, tidak terdapat bukti yang cukup untuk menyatakan bahwa residual tidak berdistribusi normal. Dengan demikian, asumsi normalitas residual dapat dianggap terpenuhi.
+
+## 11. Uji Multikolinearitas (VIF)
+```{r}
+uji_vif <- car::vif(model)
+print(uji_vif)
+```
+
+Berdasarkan hasil uji multikolinearitas menggunakan Variance Inflation Factor (VIF), diperoleh nilai VIF X1 sebesar **1,9288**, X2 sebesar **1,6505**, dan X3 sebesar **1,6957**. Seluruh nilai VIF berada di bawah 5. Dengan demikian, tidak terdapat indikasi multikolinearitas yang bermasalah pada model regresi.
+
+## 12. Uji Heteroskedastisitas (Breusch-Pagan Test)
+```{r}
+uji_bp <- lmtest::bptest(model)
+print(uji_bp)
+```
+
+Berdasarkan hasil uji heteroskedastisitas menggunakan Breusch-Pagan, diperoleh nilai BP sebesar **2,5269** dan p-value sebesar **0,4705**. Karena p-value lebih besar dari 0,05, tidak terdapat bukti yang cukup untuk menyatakan adanya heteroskedastisitas. Dengan demikian, varians residual model regresi dapat dianggap konstan.
+
+## 13. Uji Autokorelasi (Breusch-Godfrey)
+```{r}
+uji_bg <- lmtest::bgtest(model)
+print(uji_bg)
+```
+
+Berdasarkan hasil uji autokorelasi menggunakan Breusch-Godfrey, diperoleh nilai LM sebesar **8,7164** dan p-value sebesar **0,003154**. Karena p-value lebih kecil dari 0,05, hasil pengujian menunjukkan adanya indikasi autokorelasi pada residual. Namun, karena penelitian ini menggunakan data survei cross-sectional, hasil tersebut perlu ditafsirkan secara hati-hati. Urutan responden dalam data tidak selalu menunjukkan hubungan antarobservasi, sehingga hasil uji ini tidak dapat langsung diartikan sebagai bukti bahwa jawaban antarresponden saling bergantung.
+
+## 14. Uji Spesifikasi Model (Ramsey RESET)
+```{R}
+uji_reset <- lmtest::resettest(model)
+print(uji_reset)
+```
+
+Berdasarkan hasil uji spesifikasi model menggunakan Ramsey RESET, diperoleh nilai statistik RESET sebesar **2,8395** dan p-value sebesar **0,06573**. Karena p-value lebih besar dari 0,05, tidak terdapat bukti yang cukup untuk menyatakan adanya kesalahan spesifikasi model. Dengan demikian, model regresi tidak menunjukkan indikasi kesalahan spesifikasi berdasarkan uji Ramsey RESET.
+
+# Evaluasi Model
+## 15. Membagi data training dan testing
+```{r}
+set.seed(123)
+indeks <- sample(
+  1:nrow(data),
+  size = floor(0.8 * nrow(data))
+)
+data_train <- data[indeks, ]
+data_test <- data[-indeks, ]
+```
+
+Data penelitian yang terdiri dari 71 responden dibagi menjadi data training sebesar 80% (**56 responden**) dan data testing sebesar 20% (**15 responden**). Data training digunakan untuk membangun model regresi, sedangkan data testing digunakan untuk mengevaluasi kemampuan prediksi model terhadap data yang tidak digunakan selama proses pelatihan.
+
+## 16. Model dari data training
+```{r}
+model_train <- lm(Y ~ X1 + X2 + X3, data = data_train)
+summary(model_train)
+```
+
+Berdasarkan hasil regresi pada data training, diperoleh nilai R-squared sebesar **0,5909**. Artinya, model mampu menjelaskan sekitar **59,09%** variasi kepuasan pengguna Shopee pada data training. Nilai p-value sebesar **3,675 × 10⁻¹⁰** menunjukkan bahwa model regresi signifikan secara simultan pada taraf signifikansi 0,05.
+
+## 17. Prediksi pada data testing
+```{r}
+prediksi <- predict(model_train, newdata = data_test)
+```
+## 18. Mean Squared Error (MSE)
+```{r}
+MSE <- mean((data_test$Y - prediksi)^2)
+MSE
+```
+
+Berdasarkan hasil evaluasi pada data testing, diperoleh nilai Mean Squared Error (MSE) sebesar **0,3645**. Nilai tersebut menunjukkan rata-rata kuadrat kesalahan antara nilai aktual dan nilai prediksi model. Semakin kecil nilai MSE, semakin baik tingkat ketepatan prediksi model.
+
+## 19. Root Mean Squared Error (RMSE)
+```{r}
+RMSE <- sqrt(MSE)
+RMSE
+```
+
+Berdasarkan hasil evaluasi pada data testing, diperoleh nilai Root Mean Squared Error (RMSE) sebesar **0,6037**. Hal ini menunjukkan bahwa besarnya kesalahan prediksi model sekitar **0,60** poin pada skala kepuasan 1–5. Nilai RMSE digunakan untuk menggambarkan tingkat kesalahan prediksi model, dengan nilai yang lebih kecil menunjukkan prediksi yang lebih mendekati nilai aktual.
+
+## 20. Grafik Nilai Aktual vs Nilai Prediksi
+```{r}
+library(ggplot2)
+hasil_prediksi <- data.frame(
+  Aktual = data_test$Y,
+  Prediksi = as.numeric(prediksi)
+)
+ggplot(hasil_prediksi, aes(x = Aktual, y = Prediksi)) + geom_point(size = 2.5) + geom_abline(intercept = 0, slope = 1, linetype = "dashed") + labs(title = "Grafik Nilai Aktual vs Nilai Prediksi", x = "Nilai Aktual", y = "Nilai Prediksi") + theme_minimal()
+```
+
+Interpretasi: Berdasarkan grafik Aktual vs Prediksi, terlihat bahwa titik-titik pengamatan memiliki jarak yang bervariasi dari garis diagonal. Hal ini menunjukkan bahwa terdapat perbedaan antara nilai aktual dan nilai prediksi model pada data pengujian. Beberapa titik berada relatif dekat dengan garis diagonal, sedangkan sebagian lainnya memiliki jarak yang lebih besar. Dengan demikian, model masih menghasilkan kesalahan prediksi pada beberapa pengamatan.
