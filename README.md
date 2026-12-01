@@ -6,6 +6,12 @@ Proyek Akhir (Project Based Learning) mata kuliah Statistika, Universitas Sultan
 
 Dosen: Ferdian Bangkit Wijaya, S.Stat., M.Si.
 
+## Daftar File
+1. Kuesioner - Instrumen penelitian
+2. Data Survei - Data hasil pengumpulan responden
+3. Kamus Kode - Keterangan variabel dan kode jawaban
+4. Kode Analisis R - Proses pengolahan dan analisis data
+
 Hasil Analisis
 https://rpubs.com/Sausan_3337260048/1479859
 
