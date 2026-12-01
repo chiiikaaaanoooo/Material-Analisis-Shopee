@@ -3,6 +3,7 @@
 Proyek Akhir (Project Based Learning) mata kuliah Statistika, Universitas Sultan Ageng Tirtayasa.
 
 Kelas A26 | Kelompok 1
+
 Dosen: Ferdian Bangkit Wijaya, S.Stat., M.Si.
 
 Hasil Analisis
